@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANS Network — Websites, Drafted &amp; Built</title>
+<meta name="description" content="ANS Network designs and builds websites for small businesses. Starter plans from ₹699.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#04090A;
+    --bg-2:#081410;
+    --glass-fill: rgba(255,255,255,0.055);
+    --glass-fill-2: rgba(255,255,255,0.02);
+    --glass-border: rgba(255,255,255,0.14);
+    --glass-border-strong: rgba(255,255,255,0.28);
+    --green:#35D07F;
+    --green-2:#8CF3B8;
+    --green-dim:#1B7A4C;
+    --green-glow: rgba(53,208,127,0.38);
+    --paper:#EAF3ED;
+    --slate:#8FA79B;
+    --slate-dim:#4C625A;
+
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --mx: 30%;
+    --my: 20%;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.5;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ambient liquid blobs behind the glass */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(90px);
+    z-index:0;
+    pointer-events:none;
+  }
+  .blob-1{ width:520px; height:520px; top:-160px; left:-120px; background:radial-gradient(circle, rgba(53,208,127,0.45), transparent 70%); }
+  .blob-2{ width:460px; height:460px; top:280px; right:-160px; background:radial-gradient(circle, rgba(53,208,127,0.28), transparent 70%); }
+  .blob-3{ width:600px; height:600px; bottom:-220px; left:10%; background:radial-gradient(circle, rgba(140,243,184,0.16), transparent 70%); }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:46px 46px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img,svg{ display:block; max-width:100%; }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.75rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--green-2);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:20px; height:1px; background:var(--green-dim); display:inline-block; }
+
+  h1,h2,h3{ font-family:var(--display); font-weight:600; letter-spacing:-0.01em; }
+
+  :focus-visible{ outline:2px solid var(--green); outline-offset:3px; }
+
+  /* ---------- LIQUID GLASS PANEL ---------- */
+  .glass{
+    background:linear-gradient(135deg, var(--glass-fill), var(--glass-fill-2));
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid var(--glass-border);
+    border-radius:26px;
+    box-shadow:
+      0 10px 40px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      inset 0 0 40px rgba(53,208,127,0.03);
+    position:relative;
+    overflow:hidden;
+    transition:transform 0.6s var(--ease), box-shadow 0.6s var(--ease), border-color 0.6s var(--ease);
+  }
+  .glass::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:60%;
+    background:linear-gradient(180deg, rgba(255,255,255,0.10), transparent);
+    pointer-events:none;
+  }
+  .glass::after{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.16), transparent 45%);
+    pointer-events:none;
+    transition:background 0.4s ease;
+  }
+
+  /* ---------- LOGO ---------- */
+  .logo{ display:flex; align-items:center; gap:11px; font-family:var(--mono); font-weight:600; font-size:1.02rem; letter-spacing:0.01em; }
+  .logo-mark{ width:34px; height:34px; flex-shrink:0; }
+  .logo-word{ display:flex; flex-direction:column; line-height:1.05; }
+  .logo-word .sub{ font-size:0.6rem; color:var(--slate); letter-spacing:0.14em; font-weight:400; }
+
+  /* ---------- NAV ---------- */
+  header{ position:sticky; top:0; z-index:50; padding:18px 24px 0; }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:13px 22px;
+    max-width:1120px; margin:0 auto;
+    border-radius:100px;
+    transition:padding 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  header.scrolled nav{ padding:9px 22px; transform:scale(0.985); }
+  header.scrolled nav.glass{ box-shadow:0 12px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22); }
+  .nav-links{ display:flex; gap:30px; font-size:0.9rem; color:var(--slate); }
+  .nav-links a{ transition:color 0.2s ease; }
+  .nav-links a:hover{ color:var(--paper); }
+  .nav-cta{
+    font-family:var(--mono);
+    font-size:0.8rem;
+    padding:10px 20px;
+    border-radius:100px;
+    color:var(--bg);
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    box-shadow:0 4px 18px var(--green-glow);
+    white-space:nowrap;
+    font-weight:600;
+    transition:transform 0.15s ease;
+  }
+  .nav-cta:hover{ transform:translateY(-1px); }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:90px 0 90px; display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center; }
+  .hero-copy .eyebrow, .hero-copy h1, .hero-copy p.lead, .hero-copy .hero-ctas{
+    opacity:0; transform:translateY(24px);
+    animation:hero-in 1s var(--ease) forwards;
+  }
+  .hero-copy .eyebrow{ animation-delay:0.05s; }
+  .hero-copy h1{ animation-delay:0.18s; }
+  .hero-copy p.lead{ animation-delay:0.34s; }
+  .hero-copy .hero-ctas{ animation-delay:0.48s; }
+  .hero-visual{
+    opacity:0; transform:translateY(24px) scale(0.97);
+    animation:hero-in-scale 1.1s var(--ease) forwards;
+    animation-delay:0.3s;
+  }
+  @keyframes hero-in{ to{ opacity:1; transform:translateY(0); } }
+  @keyframes hero-in-scale{ to{ opacity:1; transform:translateY(0) scale(1); } }
+  .hero h1{ font-size:clamp(2.3rem, 4.5vw, 3.6rem); line-height:1.08; margin:18px 0 22px; }
+  .hero h1 .accent{
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lead{ color:var(--slate); font-size:1.08rem; max-width:46ch; margin-bottom:34px; }
+  .hero-ctas{ display:flex; gap:16px; flex-wrap:wrap; }
+
+  .btn-primary{
+    font-family:var(--mono);
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    color:var(--bg);
+    padding:15px 28px;
+    border-radius:100px;
+    font-size:0.9rem;
+    font-weight:600;
+    display:inline-block;
+    box-shadow:0 6px 24px var(--green-glow);
+    transition:transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    will-change:transform;
+  }
+  .btn-primary:hover{ transform:translateY(-2px) scale(1.03); box-shadow:0 12px 34px var(--green-glow); }
+
+  .btn-secondary{
+    font-family:var(--mono);
+    padding:14px 27px;
+    border-radius:100px;
+    font-size:0.9rem;
+    color:var(--paper);
+    display:inline-block;
+    background:var(--glass-fill);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--glass-border);
+    transition:border-color 0.4s var(--ease), transform 0.4s var(--ease);
+    will-change:transform;
+  }
+  .btn-secondary:hover{ border-color:var(--glass-border-strong); transform:translateY(-2px); }
+
+  .blueprint{ padding:22px; animation:float 6s ease-in-out infinite; animation-delay:1.4s; }
+  @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+  .blueprint-label{
+    font-family:var(--mono); font-size:0.68rem; color:var(--slate);
+    letter-spacing:0.08em; text-transform:uppercase;
+    display:flex; justify-content:space-between; margin-bottom:14px;
+    position:relative; z-index:1;
+  }
+  .blueprint svg{ position:relative; z-index:1; }
+  .blueprint svg .draw{ stroke-dasharray:600; stroke-dashoffset:600; animation:draw 2.6s ease forwards; }
+  .blueprint svg .draw2{ animation-delay:0.4s; }
+  .blueprint svg .draw3{ animation-delay:0.8s; }
+  .blueprint svg .draw4{ animation-delay:1.2s; }
+  .blueprint svg .fade{ opacity:0; animation:fadein 0.6s ease forwards; animation-delay:2s; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  @keyframes fadein{ to{ opacity:1; } }
+
+  @media (prefers-reduced-motion: reduce){
+    .blueprint svg .draw{ stroke-dashoffset:0; animation:none; }
+    .blueprint svg .fade{ opacity:1; animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ---------- SERVICES STRIP ---------- */
+  .services{ padding:14px 0 50px; }
+  .services .wrap.glass{ padding:22px 32px; display:flex; flex-wrap:wrap; gap:14px 40px; justify-content:space-between; }
+  .services .item{ font-family:var(--mono); font-size:0.85rem; color:var(--slate); display:flex; align-items:center; gap:8px; position:relative; z-index:1; }
+  .services .item::before{ content:"—"; color:var(--green-dim); }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:90px 0; position:relative; z-index:1; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{ font-size:clamp(1.8rem,3vw,2.4rem); margin-top:14px; }
+  .section-head p{ color:var(--slate); margin-top:14px; font-size:1.02rem; }
+
+  /* ---------- PRICING ---------- */
+  .plans{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; align-items:start; }
+  .plan{ padding:32px 28px; display:flex; flex-direction:column; gap:22px; transition:transform 0.5s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .plan:hover{ transform:translateY(-8px) scale(1.015); }
+  .plan.featured{ border-color:rgba(53,208,127,0.5); box-shadow:0 10px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(53,208,127,0.25), inset 0 1px 0 rgba(255,255,255,0.18); }
+  .plan-tag{
+    position:absolute; top:20px; right:20px; z-index:2;
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    color:var(--bg); font-family:var(--mono); font-size:0.66rem;
+    letter-spacing:0.06em; text-transform:uppercase;
+    padding:5px 11px; border-radius:100px; font-weight:600;
+  }
+  .plan-code{ font-family:var(--mono); font-size:0.72rem; color:var(--slate); letter-spacing:0.08em; text-transform:uppercase; position:relative; z-index:1; }
+  .plan-name{ font-size:1.3rem; margin-top:4px; position:relative; z-index:1; }
+  .plan-price{ font-family:var(--mono); font-size:2.1rem; color:var(--green-2); display:flex; align-items:baseline; gap:6px; position:relative; z-index:1; }
+  .plan-price small{ font-size:0.85rem; color:var(--slate); font-family:var(--body); }
+  .plan-desc{ color:var(--slate); font-size:0.92rem; position:relative; z-index:1; }
+  .plan-features{ display:flex; flex-direction:column; gap:11px; flex:1; position:relative; z-index:1; }
+  .plan-features li{ font-size:0.9rem; display:flex; gap:10px; align-items:flex-start; color:var(--paper); }
+  .plan-features li::before{ content:"✓"; color:var(--green); font-family:var(--mono); flex-shrink:0; margin-top:1px; }
+  .plan-cta{
+    text-align:center; font-family:var(--mono); font-size:0.85rem;
+    padding:13px; border-radius:100px; position:relative; z-index:1;
+    background:var(--glass-fill); border:1px solid var(--glass-border);
+    transition:border-color 0.2s ease, background 0.2s ease;
+  }
+  .plan.featured .plan-cta{
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    color:var(--bg); border-color:transparent; font-weight:600;
+  }
+  .plan:not(.featured) .plan-cta:hover{ border-color:var(--glass-border-strong); background:rgba(255,255,255,0.09); }
+
+  .plans-note{ margin-top:28px; font-size:0.85rem; color:var(--slate-dim); font-family:var(--mono); }
+
+  /* ---------- PROCESS ---------- */
+  .process-list{ display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; }
+  .step{ padding:24px 22px; }
+  .step-num{ font-family:var(--mono); color:var(--green); font-size:0.85rem; position:relative; z-index:1; }
+  .step h3{ font-size:1.1rem; margin:10px 0 8px; position:relative; z-index:1; }
+  .step p{ color:var(--slate); font-size:0.9rem; position:relative; z-index:1; }
+
+  /* ---------- CONTACT ---------- */
+  .contact{ padding:56px; display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+  .contact h2{ font-size:1.9rem; margin-bottom:16px; position:relative; z-index:1; }
+  .contact p{ color:var(--slate); margin-bottom:24px; position:relative; z-index:1; }
+  .contact > div:first-child{ position:relative; z-index:1; }
+  .contact-detail{ font-family:var(--mono); font-size:0.9rem; color:var(--paper); margin-bottom:10px; display:block; }
+  .contact-detail span{ color:var(--slate-dim); }
+
+  form{ display:flex; flex-direction:column; gap:14px; position:relative; z-index:1; }
+  label{ font-family:var(--mono); font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--slate); margin-bottom:6px; display:block; }
+  input, select, textarea{
+    width:100%; background:rgba(0,0,0,0.25);
+    border:1px solid var(--glass-border);
+    border-radius:14px; padding:12px 16px;
+    color:var(--paper); font-family:var(--body); font-size:0.92rem;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--green); outline:none; }
+  textarea{ resize:vertical; min-height:90px; }
+  .submit-btn{
+    font-family:var(--mono);
+    background:linear-gradient(135deg, var(--green-2), var(--green));
+    color:var(--bg); padding:13px; border-radius:100px;
+    font-weight:600; font-size:0.9rem; border:none; cursor:pointer; margin-top:6px;
+    box-shadow:0 6px 20px var(--green-glow);
+  }
+  .submit-btn:hover{ filter:brightness(1.05); }
+  .form-note{ font-size:0.78rem; color:var(--slate-dim); margin-top:4px; }
+
+  /* ---------- FOUNDERS ---------- */
+  .founders{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; }
+  .founder-card{ padding:30px 26px; display:flex; flex-direction:column; gap:16px; align-items:flex-start; }
+  .founder-avatar{ width:64px; height:64px; flex-shrink:0; }
+  .founder-name{ font-size:1.15rem; position:relative; z-index:1; }
+  .founder-role{ font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--green-2); margin:4px 0 10px; position:relative; z-index:1; }
+  .founder-bio{ font-size:0.9rem; color:var(--slate); position:relative; z-index:1; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding:34px 0 50px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  footer.wrap{ padding-top:20px; }
+  footer .fine{ font-family:var(--mono); font-size:0.78rem; color:var(--slate-dim); }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .hero-copy .eyebrow, .hero-copy h1, .hero-copy p.lead, .hero-copy .hero-ctas, .hero-visual{ opacity:1; transform:none; animation:none; }
+    .blueprint{ animation:none; }
+    .blob{ transition:none !important; }
+  }
+
+  @media (max-width: 880px){
+    .hero{ grid-template-columns:1fr; padding-top:50px; }
+    .nav-links{ display:none; }
+    .plans{ grid-template-columns:1fr; }
+    .process-list{ grid-template-columns:repeat(2,1fr); }
+    .contact{ grid-template-columns:1fr; padding:34px 24px; }
+    .services .wrap.glass{ justify-content:flex-start; }
+    .founders{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 480px){
+    .process-list{ grid-template-columns:1fr; }
+    .hero-ctas{ flex-direction:column; }
+    .btn-primary, .btn-secondary{ text-align:center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<header>
+  <nav class="glass">
+    <a href="#" class="logo">
+      <svg class="logo-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8CF3B8"/>
+            <stop offset="100%" stop-color="#1B7A4C"/>
+          </linearGradient>
+          <radialGradient id="logoShine" cx="30%" cy="20%" r="70%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.9)"/>
+            <stop offset="45%" stop-color="rgba(255,255,255,0.08)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+        </defs>
+        <rect x="1" y="1" width="38" height="38" rx="13" fill="url(#logoGrad)"/>
+        <rect x="1" y="1" width="38" height="38" rx="13" fill="url(#logoShine)"/>
+        <rect x="1" y="1" width="38" height="38" rx="13" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <path d="M11 27V13.5L20 24.5L29 13.5V27" stroke="#04140C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-word">ANS NETWORK<span class="sub">WEB STUDIO</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#founders">Founders</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#pricing" class="nav-cta">Get a quote</a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Web design &amp; build studio</p>
+      <h1>Your business,<br>drafted into a <span class="accent">website</span> that ships.</h1>
+      <p class="lead">ANS Network plans, designs and builds websites for small businesses — from a single-page starter to a full multi-page site, priced clearly and delivered fast.</p>
+      <div class="hero-ctas">
+        <a href="#pricing" class="btn-primary">View pricing — from ₹699</a>
+        <a href="#contact" class="btn-secondary">Talk to us</a>
+      </div>
+    </div>
+
+    <div class="blueprint glass hero-visual">
+      <div class="blueprint-label"><span>SITE-DRAFT.001</span><span>SCALE 1:1</span></div>
+      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#35D07F" stroke-width="1.5">
+        <rect class="draw" x="10" y="10" width="380" height="280" rx="4" stroke="#3E6E56"/>
+        <rect class="draw draw2" x="10" y="10" width="380" height="42" rx="4" stroke="#3E6E56"/>
+        <circle class="fade" cx="32" cy="31" r="5" fill="#35D07F" stroke="none"/>
+        <line class="draw draw2" x1="60" y1="31" x2="140" y2="31" stroke="#3E6E56"/>
+        <line class="draw draw2" x1="280" y1="31" x2="360" y2="31" stroke="#3E6E56"/>
+        <rect class="draw draw3" x="30" y="80" width="160" height="90" rx="3" stroke="#8FA79B"/>
+        <line class="draw draw3" x1="45" y1="100" x2="175" y2="100" stroke="#8FA79B"/>
+        <line class="draw draw3" x1="45" y1="115" x2="175" y2="115" stroke="#8FA79B"/>
+        <line class="draw draw3" x1="45" y1="130" x2="130" y2="130" stroke="#8FA79B"/>
+        <rect class="draw draw3" x="210" y="80" width="160" height="90" rx="3" stroke="#8FA79B"/>
+        <rect class="draw draw4" x="30" y="190" width="340" height="70" rx="3" stroke="#35D07F"/>
+        <text class="fade" x="200" y="230" fill="#EAF3ED" stroke="none" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LAUNCH READY</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SERVICES STRIP -->
+  <section class="services" id="services">
+    <div class="wrap glass">
+      <span class="item">Business websites</span>
+      <span class="item">Portfolios</span>
+      <span class="item">Landing pages</span>
+      <span class="item">Online catalogues</span>
+      <span class="item">Multi-page sites</span>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Pricing</p>
+        <h2>Three build plans. Pick your scope.</h2>
+        <p>Every plan includes a mobile-friendly build and a working contact form. Higher tiers add pages, design depth and turnaround speed.</p>
+      </div>
+
+      <div class="plans">
+        <div class="plan glass reveal">
+          <span class="plan-code">Plan A</span>
+          <h3 class="plan-name">Starter</h3>
+          <div class="plan-price">₹699</div>
+          <p class="plan-desc">A single, polished page to get you online fast.</p>
+          <ul class="plan-features">
+            <li>1 page website</li>
+            <li>Mobile-responsive layout</li>
+            <li>Contact form</li>
+            <li>1 round of revisions</li>
+            <li>Delivered in 3 days</li>
+            <li>Free GitHub Pages domain (yourname.github.io)</li>
+          </ul>
+          <a href="#contact" class="plan-cta">Choose Starter</a>
+        </div>
+
+        <div class="plan featured glass reveal">
+          <span class="plan-tag">Most chosen</span>
+          <span class="plan-code">Plan B</span>
+          <h3 class="plan-name">Growth</h3>
+          <div class="plan-price">₹1,799</div>
+          <p class="plan-desc">A complete multi-page site for a business ready to be found.</p>
+          <ul class="plan-features">
+            <li>Up to 5 pages</li>
+            <li>Mobile-responsive layout</li>
+            <li>Contact form + WhatsApp button</li>
+            <li>Basic on-page SEO setup</li>
+            <li>2 rounds of revisions</li>
+            <li>Delivered in 5–6 days</li>
+          </ul>
+          <a href="#contact" class="plan-cta">Choose Growth</a>
+        </div>
+
+        <div class="plan glass reveal">
+          <span class="plan-code">Plan C</span>
+          <h3 class="plan-name">Premium</h3>
+          <div class="plan-price">₹2,999</div>
+          <p class="plan-desc">A larger, custom-designed site built to scale with you.</p>
+          <ul class="plan-features">
+            <li>Up to 10 pages</li>
+            <li>Custom page design</li>
+            <li>Gallery / catalogue section</li>
+            <li>SEO optimisation</li>
+            <li>3 rounds of revisions</li>
+            <li>1 month of free support after launch</li>
+            <li>Delivered in 7–10 days</li>
+          </ul>
+          <a href="#contact" class="plan-cta">Choose Premium</a>
+        </div>
+      </div>
+      <p class="plans-note">// Starter includes a free GitHub Pages domain. Growth and Premium use a custom domain, billed separately at cost — we'll help you set it up.</p>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Process</p>
+        <h2>From brief to live site, in four steps.</h2>
+      </div>
+      <div class="process-list">
+        <div class="step glass reveal">
+          <span class="step-num">01</span>
+          <h3>Brief</h3>
+          <p>You tell us about your business, what pages you need, and any examples you like.</p>
+        </div>
+        <div class="step glass reveal">
+          <span class="step-num">02</span>
+          <h3>Draft</h3>
+          <p>We put together the layout and content structure for your approval before building.</p>
+        </div>
+        <div class="step glass reveal">
+          <span class="step-num">03</span>
+          <h3>Build</h3>
+          <p>We design and build the actual pages, matching your chosen plan.</p>
+        </div>
+        <div class="step glass reveal">
+          <span class="step-num">04</span>
+          <h3>Launch</h3>
+          <p>We connect your domain and hosting, and hand over a site that's live and working.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUNDERS -->
+  <section id="founders">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Who's building it</p>
+        <h2>Founded by the people who actually write the code.</h2>
+      </div>
+      <div class="founders">
+        <div class="founder-card glass reveal">
+          <svg class="founder-avatar" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="avatarGrad1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8CF3B8"/>
+                <stop offset="100%" stop-color="#1B7A4C"/>
+              </linearGradient>
+              <radialGradient id="avatarShine1" cx="30%" cy="20%" r="70%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.85)"/>
+                <stop offset="45%" stop-color="rgba(255,255,255,0.08)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="31" fill="url(#avatarGrad1)"/>
+            <circle cx="32" cy="32" r="31" fill="url(#avatarShine1)"/>
+            <circle cx="32" cy="32" r="31" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <text x="32" y="41" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="20" fill="#04140C">AT</text>
+          </svg>
+          <div>
+            <h3 class="founder-name">Aniket Tiwari</h3>
+            <p class="founder-role">Founder</p>
+            <p class="founder-bio">Leads design and client builds — the person turning a brief into a working site.</p>
+          </div>
+        </div>
+        <div class="founder-card glass reveal">
+          <svg class="founder-avatar" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="31" fill="url(#avatarGrad1)"/>
+            <circle cx="32" cy="32" r="31" fill="url(#avatarShine1)"/>
+            <circle cx="32" cy="32" r="31" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <text x="32" y="41" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="20" fill="#04140C">NW</text>
+          </svg>
+          <div>
+            <h3 class="founder-name">Naitik Wagh</h3>
+            <p class="founder-role">Co-Founder</p>
+            <p class="founder-bio">Handles delivery and client support — the person making sure builds ship on time.</p>
+          </div>
+        </div>
+        <div class="founder-card glass reveal">
+          <svg class="founder-avatar" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="31" fill="url(#avatarGrad1)"/>
+            <circle cx="32" cy="32" r="31" fill="url(#avatarShine1)"/>
+            <circle cx="32" cy="32" r="31" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <text x="32" y="41" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="20" fill="#04140C">SN</text>
+          </svg>
+          <div>
+            <h3 class="founder-name">Sanchit Nikam</h3>
+            <p class="founder-role">Co-Founder (Marketing Head)</p>
+            <p class="founder-bio">Part of the founding team helping shape and grow ANS Network.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact glass reveal">
+        <div>
+          <p class="eyebrow">Get started</p>
+          <h2>Tell us about your site.</h2>
+          <p>Share a few details and we'll get back to you with a plan recommendation and timeline.</p>
+          <span class="contact-detail"><span>Email — </span>annetworkxo@gmail.com</span>
+          <span class="contact-detail"><span>Phone / WhatsApp — </span>+91 95295 12571</span>
+          <span class="contact-detail"><span>Hours — </span>Mon–Sat, 10am–7pm IST</span>
+        </div>
+        <form action="mailto:annetworkxo@gmail.com" method="get" enctype="text/plain">
+          <div>
+            <label for="name">Name</label>
+            <input id="name" name="Name" type="text" required>
+          </div>
+          <div>
+            <label for="business">Business name</label>
+            <input id="business" name="Business" type="text">
+          </div>
+          <div>
+            <label for="plan">Interested in</label>
+            <select id="plan" name="Plan">
+              <option>Starter — ₹699</option>
+              <option>Growth — ₹1,799</option>
+              <option>Premium — ₹2,999</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div>
+            <label for="details">What do you need?</label>
+            <textarea id="details" name="Details" placeholder="e.g. A site for my bakery with a menu and contact page"></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Send request</button>
+          <p class="form-note">This opens your email app to send the request to annetworkxo@gmail.com.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="#" class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="38" height="38" rx="13" fill="url(#logoGrad)"/>
+      <path d="M11 27V13.5L20 24.5L29 13.5V27" stroke="#04140C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="logo-word">ANS NETWORK<span class="sub">WEB STUDIO</span></span>
+  </a>
+  <div class="fine">© 2026 ANS Network. Websites built to spec.</div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const header = document.querySelector('header');
+
+  if(!prefersReducedMotion){
+    // nav condenses on scroll, Apple-style
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive:true });
+
+    // liquid glass sheen follows the cursor on each glass panel
+    document.querySelectorAll('.glass').forEach(panel => {
+      panel.addEventListener('mousemove', (e) => {
+        const r = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        panel.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+
+    // slow parallax drift on the ambient blobs while scrolling
+    const blobs = document.querySelectorAll('.blob');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      blobs.forEach((b, i) => {
+        b.style.transform = `translateY(${y * (0.06 + i * 0.03)}px)`;
+      });
+    }, { passive:true });
+
+    // subtle magnetic pull on primary buttons
+    document.querySelectorAll('.btn-primary, .nav-cta').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.25;
+        const y = (e.clientY - r.top - r.height / 2) * 0.25;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+    });
+  }
+</script>
+
+</body>
+</html>
